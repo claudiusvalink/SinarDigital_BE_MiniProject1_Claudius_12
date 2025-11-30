@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RPG Class Recommender — 8‑Bit Form</title>
+  <style>
+    /* Retro 8‑bit palette */
+    :root{
+      --bg:#0b1020; /* deep navy */
+      --panel:#112233;
+      --accent:#ffd166; /* golden */
+      --accent-2:#06d6a0; /* mint */
+      --muted:#9aa7c7;
+      --glass: rgba(255,255,255,0.04);
+      --mono: "Courier New", Courier, monospace;
+    }
+
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg),#081021);font-family:var(--mono);color:var(--muted);}
+
+    /* container */
+    .wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:32px}
+
+    /* 8-bit window */
+    .panel{
+      width:720px;max-width:96vw;background:var(--panel);border:6px solid #0c1224;box-shadow:10px 10px 0 rgba(0,0,0,0.6);padding:20px;border-radius:6px;
+      image-rendering: pixelated;
+    }
+
+    header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+    .logo{
+      width:64px;height:64px;background:repeating-linear-gradient(45deg,#1a2436 0 4px,#0d1523 4px 8px);display:flex;align-items:center;justify-content:center;border:3px solid var(--accent);font-weight:bold;color:#081021;font-size:20px
+    }
+
+    h1{margin:0;font-size:22px;color:var(--accent)}
+    p.lead{margin:2px 0 0;color:var(--muted);font-size:12px}
+
+    form{display:grid;grid-template-columns:1fr 260px;gap:12px}
+
+    .card{background:var(--glass);padding:12px;border-radius:4px;border:2px solid rgba(255,255,255,0.03)}
+
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+    input[type="text"], input[type="email"], select, input[type="number"]{width:100%;padding:8px;border-radius:4px;border:2px solid rgba(255,255,255,0.04);background:transparent;color:var(--muted);box-sizing:border-box;font-family:var(--mono)}
+
+    .range-wrap{display:flex;align-items:center;gap:8px}
+    input[type="range"]{width:100%}
+    .range-value{min-width:36px;text-align:center;background:#061229;padding:6px;border-radius:4px;border:1px solid rgba(255,255,255,0.03)}
+
+    button.primary{background:var(--accent);color:#081021;border:none;padding:10px 12px;border-radius:4px;font-weight:700;cursor:pointer}
+    button.ghost{background:transparent;border:1px dashed rgba(255,255,255,0.06);padding:8px;border-radius:4px;color:var(--muted);cursor:pointer}
+
+    /* preview column */
+    .preview{display:flex;flex-direction:column;gap:12px}
+    .sprite{height:120px;background:linear-gradient(180deg,#081021,#0b1226);display:flex;align-items:center;justify-content:center;border:3px solid rgba(255,255,255,0.03);font-size:42px}
+
+    .meta{font-size:13px;color:var(--muted)}
+    .tag{display:inline-block;padding:6px 8px;border-radius:4px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03);font-size:12px}
+
+    .log{height:160px;overflow:auto;padding:8px;background:#050615;border-radius:4px;border:1px solid rgba(255,255,255,0.02);font-size:12px}
+
+    footer{margin-top:12px;color:var(--muted);font-size:12px}
+
+    /* pixel font look tweak */
+    *{text-rendering:optimizeLegibility}
+
+    @media (max-width:780px){form{grid-template-columns:1fr;}.preview{order:-1}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <header>
+        <div class="logo">8‑BIT</div>
+        <div>
+          <h1>RPG Class Recommender</h1>
+          <p class="lead">Class Recommendation.</p>
+        </div>
+      </header>
+
+      <form id="rpgForm" class="card" autocomplete="off">
+        <div>
+          <label for="name">Nama Player</label>
+          <input id="name" name="name" type="text" placeholder="Masukkan nama..." required />
+
+          <label for="playstyle" style="margin-top:10px">Playstyle</label>
+          <select id="playstyle" name="playstyle" required>
+            <option value="aggressive">Aggressive</option>
+            <option value="defensive">Defensive</option>
+            <option value="magic">Magic</option>
+            <option value="ranged">Ranged</option>
+            <option value="balanced">Balanced</option>
+          </select>
+
+          <label for="weapon" style="margin-top:10px">Weapon Favorit</label>
+          <input id="weapon" name="weapon" type="text" placeholder="Sword, Bow, Staff..." required />
+
+          <label style="margin-top:10px">Agresivitas (1-10)</label>
+          <div class="range-wrap">
+            <input id="agg" name="aggressiveness" type="range" min="1" max="10" value="5" />
+            <div class="range-value" id="aggVal">5</div>
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <button type="button" class="primary" id="previewBtn">Preview</button>
+            <button type="submit" class="ghost">Kirim ke Server</button>
+          </div>
+        </div>
+
+        <aside class="preview">
+          <div class="sprite" id="sprite">🎲</div>
+          <div class="meta">
+            <div><strong>Preview:</strong> <span id="previewName">-</span></div>
+            <div style="margin-top:6px">Class saran: <span class="tag" id="previewClass">-</span></div>
+          </div>
+
+          <div>
+            <div style="font-size:12px;margin-bottom:6px">Activity log</div>
+            <div class="log" id="log"></div>
+          </div>
+        </aside>
+      </form>
+
+      <footer>
+        Tip: Buat check aja Classnya.
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    // --- small helper utilities using arrow functions & array methods ---
+    const $ = id => document.getElementById(id);
+
+    // map of simple retro recommendations
+    const CLASS_RULES = [
+      {test: p => p.playstyle === 'aggressive' && p.aggressiveness > 7, cls: 'Berserker', sprite: '💥'},
+      {test: p => p.playstyle === 'aggressive' && /sword/i.test(p.weapon), cls: 'Warrior', sprite: '⚔️'},
+      {test: p => p.playstyle === 'defensive', cls: 'Paladin', sprite: '🛡️'},
+      {test: p => p.playstyle === 'magic', cls: 'Mage', sprite: '✨'},
+      {test: p => p.playstyle === 'ranged' && /bow/i.test(p.weapon), cls: 'Archer', sprite: '🏹'},
+      {test: p => p.playstyle === 'ranged', cls: 'Ranger', sprite: '🎯'},
+    ];
+
+    // arrow function that decides class by using array.find (array method)
+    const decideClass = (payload) => {
+      const found = CLASS_RULES.find(rule => rule.test(payload));
+      return found ? found : {cls: 'Adventurer', sprite: '🐾'};
+    };
+
+    // simple logger
+    const log = (msg) => { const el = $('log'); el.innerHTML = `> ${msg}\n` + el.innerHTML; };
+
+    // preview handler
+    $('agg').addEventListener('input', (e) => { $('aggVal').textContent = e.target.value; });
+
+    $('previewBtn').addEventListener('click', () => {
+      const payload = {
+        name: $('name').value.trim() || 'Anon',
+        playstyle: $('playstyle').value,
+        weapon: $('weapon').value.trim() || 'None',
+        aggressiveness: Number($('agg').value)
+      };
+
+      // use decideClass (arrow + array.find)
+      const {cls, sprite} = decideClass(payload);
+
+      $('previewName').textContent = payload.name;
+      $('previewClass').textContent = cls;
+      $('sprite').textContent = sprite;
+
+      // demonstrate array methods: create short summary string
+      const traits = ['playstyle','weapon','aggressiveness'].map(k => `${k}:${payload[k]}`);
+      log(`Preview for ${payload.name} -> ${cls} (${traits.join(', ')})`);
+    });
+
+    // submit handler: posts to /api/recommend
+    document.getElementById('rpgForm').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+
+      const body = {
+        name: $('name').value.trim(),
+        playstyle: $('playstyle').value,
+        weapon: $('weapon').value.trim(),
+        aggressiveness: Number($('agg').value)
+      };
+
+      log('Sending to server...');
+
+      try {
+        const res = await fetch('/api/recommend', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Server error');
+
+        log(`Server: ${data.message || 'OK'} — class: ${data.recommendedClass || 'unknown'}`);
+        // show server class if present
+        if (data.recommendedClass) {
+          $('previewClass').textContent = data.recommendedClass;
+        }
+
+      } catch (err) {
+        log('Error: ' + err.message);
+      }
+    });
+  </script>
+</body>
+</html>

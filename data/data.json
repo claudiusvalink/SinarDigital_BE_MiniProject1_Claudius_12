@@ -1,0 +1,16 @@
+[
+  {
+    "name": "asd",
+    "playstyle": "aggresive",
+    "weapon": "sword",
+    "aggressiveness": "10",
+    "recommendedClass": "🐾 Adventurer"
+  },
+  {
+    "name": "Claude",
+    "playstyle": "balanced",
+    "weapon": "Staff",
+    "aggressiveness": 2,
+    "recommendedClass": "🐾 Adventurer"
+  }
+]

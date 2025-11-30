@@ -1,0 +1,18 @@
+{
+  "name": "tpm_be_miniproject1_rpg_recommender",
+  "version": "1.0.0",
+  "description": "Mini Project Backend RPG Class Recommender",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.0",
+    "express": "^4.19.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}
